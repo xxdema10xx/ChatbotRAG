@@ -14,7 +14,7 @@ PDF caricati
 pypdf (testo per pagina) -> chunk con overlap -> embedding predefiniti Chroma
                                                    |
                                                    v
-Domanda -> embedding della domanda -> ricerca top 4 chunk
+Domanda -> embedding della domanda -> ricerca dei top K chunk (default 6)
                                                    |
                                                    v
                                 prompt contestualizzato -> LLM
@@ -67,6 +67,10 @@ Imposta `LLM_PROVIDER` e `LLM_MODEL` nel file `.env`:
 
 Per Ollama non serve una API key: il server deve essere avviato e il modello
 deve essere già disponibile localmente.
+
+Il numero iniziale di chunk recuperati si configura con `TOP_K` nel file `.env`
+(default `6`, intervallo consentito `1`-`10`). Lo slider **Chunk da recuperare**
+nella sidebar permette di modificarlo per le domande durante l'esecuzione.
 
 ## Limiti noti e possibili miglioramenti
 

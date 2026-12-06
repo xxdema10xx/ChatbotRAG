@@ -8,7 +8,7 @@ import streamlit as st
 
 from src.chunker import DEFAULT_CHUNK_OVERLAP, DEFAULT_CHUNK_SIZE, chunk_text
 from src.loader import extract_pdf_pages
-from src.rag import RagResponse, answer_question
+from src.rag import RagResponse, answer_question, get_default_top_k
 from src.vectorstore import RetrievedChunk, VectorStore
 
 
@@ -77,6 +77,12 @@ def main() -> None:
 
     with st.sidebar:
         st.header("Documenti")
+        top_k = st.slider(
+            "Chunk da recuperare",
+            min_value=1,
+            max_value=10,
+            value=get_default_top_k(),
+        )
         uploaded_files = st.file_uploader(
             "Carica uno o più PDF",
             type=["pdf"],
@@ -139,7 +145,7 @@ def main() -> None:
             if vectorstore.count() == 0:
                 raise ValueError("Non ci sono documenti indicizzati. Carica e indicizza un PDF.")
             with st.spinner("Cerco nei documenti..."):
-                response = answer_question(question, vectorstore)
+                response = answer_question(question, vectorstore, top_k=top_k)
             render_response(response)
             st.session_state.messages.append(
                 {
