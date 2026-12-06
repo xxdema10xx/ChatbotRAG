@@ -83,3 +83,24 @@ nella sidebar permette di modificarlo per le domande durante l'esecuzione.
 - I PDF scansionati senza testo estraibile richiedono un passaggio OCR, non incluso.
 - I documenti indicizzati non vengono rimossi automaticamente quando si avvia
   una nuova sessione; la cartella `chroma_db` contiene l'archivio persistente.
+
+Testando il chatbot su un PDF di due pagine (7 chunk), ho individuato due limiti
+del retrieval che diventerebbero più rilevanti su basi documentali più grandi.
+
+### 1. Soglia di similarità
+
+Il retriever restituisce sempre i `TOP_K` chunk più vicini alla domanda, anche
+quando nessuno è davvero pertinente: con una domanda fuori tema le fonti vengono
+mostrate comunque, e la risposta "non ho trovato l'informazione" dipende solo dal
+system prompt. Una soglia di distanza configurabile permetterebbe di scartare i
+chunk poco rilevanti e, se non ne resta nessuno, di rispondere senza chiamare
+l'LLM, riducendo costi e rischio di allucinazioni.
+
+### 2. Reranking
+
+Con `TOP_K=4` la risposta sui requisiti era incompleta (5 requisiti su 8) perché il
+chunk con gli ultimi punti non veniva recuperato. Portare `TOP_K` a 7 ha risolto
+il problema, ma solo perché il documento è piccolo: in pratica venivano passati
+al modello tutti i chunk. Su documenti grandi si potrebbe recuperare un numero
+maggiore di candidati e riordinarli con un modello di reranking (es. un
+cross-encoder), tenendo nel prompt solo i più utili.
